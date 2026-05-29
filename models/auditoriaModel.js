@@ -29,6 +29,12 @@ const AuditoriaSchema = new mongoose.Schema(
       default: null,
       index: true
     },
+    nombreUsuario: {
+      type: String,
+      default: null,
+      trim: true,
+      index: true
+    },
 
     // ── Clasificación del evento ──────────────────────────────────────────
     /**
@@ -102,6 +108,16 @@ const AuditoriaSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
       index: true
+    },
+    fechaGuatemala: {
+      type: String,
+      default: null,
+      trim: true
+    },
+    zonaHoraria: {
+      type: String,
+      default: 'America/Guatemala',
+      trim: true
     }
   },
   {
@@ -147,8 +163,10 @@ AuditoriaSchema.methods.toSummary = function () {
     evento: this.evento,
     categoria: this.categoria,
     timestamp: this.timestamp,
+    fechaGuatemala: this.fechaGuatemala,
     idTransferencia: this.idTransferencia,
-    idUsuario: this.idUsuario
+    idUsuario: this.idUsuario,
+    nombreUsuario: this.nombreUsuario
   };
 };
 

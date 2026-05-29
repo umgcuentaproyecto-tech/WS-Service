@@ -9,6 +9,7 @@ exports.registrar = async (req, res) => {
     const {
       idTransferencia,
       idUsuario,
+      nombreUsuario,
       evento,
       detalle,
       ipOrigen,
@@ -16,7 +17,9 @@ exports.registrar = async (req, res) => {
       tabla,
       registroId,
       operacion,
-      timestamp
+      timestamp,
+      fechaGuatemala,
+      zonaHoraria
     } = req.body;
 
     if (!evento) {
@@ -29,6 +32,7 @@ exports.registrar = async (req, res) => {
     const registro = new Auditoria({
       idTransferencia: idTransferencia ?? null,
       idUsuario:       idUsuario       ?? null,
+      nombreUsuario:   nombreUsuario   || null,
       evento:          evento.trim(),
       detalle:         detalle         || {},
       ipOrigen:        ipOrigen        || req.ip || null,
@@ -36,7 +40,9 @@ exports.registrar = async (req, res) => {
       tabla:           tabla           || null,
       registroId:      registroId      ?? null,
       operacion:       operacion       || null,
-      timestamp:       timestamp ? new Date(timestamp) : new Date()
+      timestamp:       timestamp ? new Date(timestamp) : new Date(),
+      fechaGuatemala:  fechaGuatemala  || null,
+      zonaHoraria:     zonaHoraria     || 'America/Guatemala'
     });
 
     await registro.save();
@@ -48,7 +54,8 @@ exports.registrar = async (req, res) => {
         id:        registro._id,
         evento:    registro.evento,
         categoria: registro.categoria,
-        timestamp: registro.timestamp
+        timestamp: registro.timestamp,
+        fechaGuatemala: registro.fechaGuatemala
       }
     });
   } catch (error) {
@@ -262,7 +269,7 @@ exports.estadisticas = async (req, res) => {
         })
           .sort({ timestamp: -1 })
           .limit(5)
-          .select('evento idUsuario ipOrigen timestamp detalle')
+          .select('evento idUsuario nombreUsuario ipOrigen timestamp fechaGuatemala detalle')
           .lean(),
 
         // Total de registros
